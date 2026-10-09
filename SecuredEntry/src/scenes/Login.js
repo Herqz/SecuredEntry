@@ -1,4 +1,3 @@
-// "Every great game begins with a single scene. Let's make this one unforgettable!"
 export class Login extends Phaser.Scene {
     constructor() {
         super('Login');
@@ -169,7 +168,20 @@ export class Login extends Phaser.Scene {
         });
 
         this.events.on('submit_login', ()=>{
-            console.log('logged in?(wip)'); //what this ui component should do
+            console.log('logging in...');
+            this.registry.get('authref').signInWithEmailAndPassword(
+                this.registry.get('auth'),
+                'username', //username---------------------------please change--------------------
+                'pass' //pass
+            )
+            .then((user_credential)=>{
+                console.log('successfully logged in!');
+                this.scene.start('Start', {current_user: user_credential})
+            })
+            .catch((error) => {
+                console.log('Error ' + error.code);
+                console.log(error.message);
+            });
         });
 
 
