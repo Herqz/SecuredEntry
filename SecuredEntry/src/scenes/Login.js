@@ -167,21 +167,32 @@ export class Login extends Phaser.Scene {
             //fade out (in later development)
         });
 
+        try{
+
+        }
+        catch(error){
+            
+        }
         this.events.on('submit_login', ()=>{
             console.log('logging in...');
-            this.registry.get('authref').signInWithEmailAndPassword(
-                this.registry.get('auth'),
-                'username', //username---------------------------please change--------------------
-                'pass' //pass
-            )
-            .then((user_credential)=>{
-                console.log('successfully logged in!');
-                this.scene.start('Start', {current_user: user_credential})
-            })
-            .catch((error) => {
+            try{
+                this.registry.get('authref').signInWithEmailAndPassword(
+                    this.registry.get('auth'),
+                    (username_text.text.trim() + '@secure.entry.com'),
+                    password_text.text
+                )
+                .then(()=>{
+                    console.log('successfully logged in!');
+                    this.scene.start('LandingPage')
+                })
+                .catch((error) => {
+                    console.log(error.message);
+                });
+            }
+            catch(error){
                 console.log('Error ' + error.code);
                 console.log(error.message);
-            });
+            }
         });
 
 
@@ -295,8 +306,28 @@ export class Login extends Phaser.Scene {
         });
 
         this.events.on('submit_sign_up', ()=>{
-            console.log('created account?(wip)'); //what this ui component should do, not create
+            console.log('creating account...');
+            try{
+                this.registry.get('authref').createUserWithEmailAndPassword(
+                    this.registry.get('auth'),
+                    (username_text.text.trim() + '@secure.entry.com'),
+                    password_text.text
+                )
+                .then(()=>{
+                    console.log('successfully created an account and logged in!');
+                    this.scene.start('LandingPage')
+                })
+                .catch((error)=>{
+                    console.log(error.message);
+                });
+            }
+            catch(error){
+                console.log('Error ' + error.code);
+                console.log(error.message);
+            }
         });
+        
+
 
 
         //assigning click behaviour for input
