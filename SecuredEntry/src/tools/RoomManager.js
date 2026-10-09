@@ -1,0 +1,109 @@
+export default class RoomManager{
+    constructor(scene, auth, database, dbref, canvas, fill_color, stroke_color){
+        this.scene = scene;
+
+        this.auth = auth;
+        this.database = database;
+        this.dbref = dbref;
+        this.roomsref = dbref.ref(database, 'rooms');
+
+        this.canvas = canvas;//container for rooms and devices
+        this.rooms = [];
+
+        this.fill_color = fill_color;
+        this.stroke_color = stroke_color;
+
+        this.init();
+    }
+
+    //on instantiate, populate canvas and rooms
+    init(){
+        if(this.auth.currentUser == null) return;
+        
+        let query = this.dbref.query(this.roomsref, this.dbref.orderByChild('uid'), this.dbref.equalTo(this.auth.currentUser.uid));
+
+        this.dbref.get(query).then((snapshot)=>{
+            if(snapshot.exists()){
+                snapshot.forEach((child_snapshot)=>{
+                    let room = this.draw(child_snapshot.val());
+                    this.canvas.add(room);
+                    this.rooms.push(room);
+                });
+            }
+            else{
+                console.log('no room found');
+            }
+
+            console.log('finishedloadingrooms');
+        });
+    }
+
+    //create a new key for rooms, create the obj through draw using value that would be the default, set in db
+    addRoom(){
+        let new_ref = this.dbref.push(this.roomsref);
+
+        let obj = this.draw({
+            rid: new_ref.key(),
+            room_name: 'Room-' + this.rooms.length,
+            x: 0,
+            y: 0,
+            width: 200,
+            height: 150
+        });
+
+        this.dbref.set(new_ref, {
+            rid: new_ref.key(),
+            uid: auth.currentUser.uid,
+            room_name: obj.getData('room_name'),
+            width: obj.width,
+            height: obj.height,
+            x: obj.x,
+            y: obj.y
+        })
+        .then(()=>{
+            this.canvas.add(obj);
+            this.rooms.push(obj);
+            console.log('Successfully created a room!');
+        })
+        .catch((error)=>{
+            obj.destroy();//basically rollback
+            console.log(error.code);
+            console.log(error.message);
+        });
+    }
+
+    //update room's data in db based on the room's position, size, and 'room_name'
+    updateRoom(room){
+        //update the room
+        this.dbref.update(this.dbref.ref(this.roomsref, room.getData('room_id')), {
+            room_name: room.getData('room_name'),
+            x: room.x,
+            y: room.y,
+            width: room.width,
+            height: room.height
+        })
+        .then(()=>{
+            console.log('Change saved successfully');
+        })
+        .catch((error)=>{
+            //----------------WIP---------------
+            //redraw, query the room's data and edit room back to how it is in the database
+            console.log(error.code);
+            console.log(error.message);
+        });
+    }
+
+    //--------------------------WIP----------------------------
+    removeRoom(obj){
+        //remove the obj, query to remove from db, remove connection
+    }
+
+    //make and return a rectangle representing a room in database
+    draw(data){
+        return this.scene.add.rectangle(data.x, data.y, data.width, data.height, this.fill_color, 0.7)//alpha is hardcoded for now WIP
+            .setStrokeStyle(4, this.stroke_color)
+            .setData('room_id', data.rid)
+            .setData('room_name', data.room_name);
+    }
+
+}
