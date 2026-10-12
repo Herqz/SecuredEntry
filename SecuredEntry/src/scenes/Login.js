@@ -349,7 +349,7 @@ export class Login extends Phaser.Scene {
         this.input.on('pointerup', (pointer, obj)=>{
             this.events.emit('clicked', obj);
         });
-        this.input.on('pointover', (pointer, obj)=>{
+        this.input.on('pointerover', (pointer, obj)=>{
             this.events.emit('hovered', obj);
         });
     }
