@@ -106,7 +106,7 @@ export default class RoomManager{
     draw(data){
         return this.scene.add.rectangle(data.x, data.y, data.width, data.height, this.fill_color, 0.7)//alpha is hardcoded for now WIP
             .setStrokeStyle(4, this.stroke_color)
-            .setData('room_id', data.rid)
+            .setData('room_id', data.room_id)
             .setData('room_name', data.room_name);
     }
 

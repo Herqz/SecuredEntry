@@ -105,7 +105,7 @@ export default class DeviceManager{
     draw(data){
         return this.scene.add.rectangle(data.x, data.y, 50, 50, this.fill_color, 0.7)//alpha is hardcoded for now WIP
             .setStrokeStyle(4, this.stroke_color)
-            .setData('device_id', data.rid)
+            .setData('device_id', data.device_id)
             .setData('device_name', data.device_name)
             .setData('device_type', data.device_type)
             .setData('state', data.state);
