@@ -1,6 +1,5 @@
 import RoomManager from "../tools/RoomManager.js";
 import DeviceManager from "../tools/DeviceManager.js";
-import Test from "../tools/TestClass.js";
 
 export class LandingPage extends Phaser.Scene {
     constructor() {
