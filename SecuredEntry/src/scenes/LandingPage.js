@@ -38,19 +38,15 @@ export class LandingPage extends Phaser.Scene {
                 fontStyle: '',
                 align: 'center'
             },
-            button: {
-                fontFamily: 'Arial',
-                fontSize: 36,
-                color: '#ffffff',
-                align: 'center',
-                fontStyle: 'bold' 
-            },
-            input:{
+            panel_header: {
                 fontFamily: 'Arial',
                 fontSize: 30,
-                color: '#000000',
-                align: 'left',
-                fixedWidth: 320
+                color: '#000000'
+            },
+            panel_content: {
+                fontFamily: 'Arial',
+                fontSize: 18,
+                color: '#000000'
             }
         }
 
@@ -59,20 +55,35 @@ export class LandingPage extends Phaser.Scene {
         //contain the gameobjects that represent rooms and devices
         const canvas = this.add.container(this.HORIZON.center, this.VERTICAL.center + 50 * this.SCALE.y);
 
+        //gripping the room_manager and device_manager
+        let room_manager;
+        let device_manager;
+
+        //populate room's devices after room and device manager finished loading 
+        this.onManagerFinishedLoading(2, ()=>{
+            this.populateRoomWithDevices(room_manager, device_manager);
+        })
+
         //to control rooms and devices, WIP -> add, edit, delete
-        let room_manager = this.createRoomManager(canvas, 0xc7ffaf, 0x000000);
-        let device_manager = this.createDeviceManager(canvas, 0xaaaaaa, 0x000000);
+        room_manager = this.createRoomManager(canvas, 0xc7ffaf, 0x000000);
+        device_manager = this.createDeviceManager(canvas, 0x32c2ff, 0x000000);
 
         //navbar
         let navbar = this.createNavigationBar(0xd9d9d9, 0xd9d9d9, 0x000000, 0x00ffff);
 
+        //hierarchy panel
+        let hierarchy_panel = this.createHierarchyPanel(room_manager, 0xff914d)
 
-        //Input Initialization
+
+        // Input Initialization
 
         this.buttonInteractionInit();
 
 
-        //Signal to the default mode
+        // Reaction
+
+
+        // Signal to the default mode
         this.events.emit('view_mode');
     }
 
@@ -88,6 +99,7 @@ export class LandingPage extends Phaser.Scene {
             this.registry.get('database'), 
             this.registry.get('dbref'), 
             canvas,
+            this.SCALE.y,
             fill_color,
             stroke_color);
     }
@@ -101,6 +113,7 @@ export class LandingPage extends Phaser.Scene {
             this.registry.get('database'),
             this.registry.get('dbref'),
             canvas,
+            this.SCALE.y,
             fill_color,
             stroke_color);
     }
@@ -215,16 +228,169 @@ export class LandingPage extends Phaser.Scene {
             btn_activity, label_activity, 
             btn_edit, label_edit]);
 
-        return; //container;
+        return container; //container;
     }
 
-    createHierarchyPanel(){
-        let btn_toggle_panel;
+    //room manager to access the array of room
+    createHierarchyPanel(room_manager, panel_color){
+        //variable for toggle panel
+        let hidden = false;
 
-        let panel;
-        let panel_header;
+        let btn_toggle_panel = this.add.rectangle(this.HORIZON.start + 455 * this.SCALE.y, this.VERTICAL.center - 405 * this.SCALE.y, 70, 70, panel_color, 0.7)
+            .setStrokeStyle(2, 0x000000)
+            .setScale(this.SCALE.y)
+            .setInteractive()
+            .setData('click_callback', ()=>{
+                if(hidden){
+                    //show panel
+                    hierarchy_panel.setX(hierarchy_panel.x + 421 * this.SCALE.y);
+                }
+                else{
+                    //hide panel
+                    hierarchy_panel.setX(hierarchy_panel.x - 421 * this.SCALE.y);
+                }
+                hidden = !hidden;
+            })
+            .setData('hover_callback', ()=>{
+                console.log('hover hide hierarchy toggle');
+            });
+
+        //panel
+        let panel = this.add.rectangle(this.HORIZON.start + 210 * this.SCALE.y, this.VERTICAL.center + 50 * this.SCALE.y, 420, 980, panel_color, 0.7)
+            .setStrokeStyle(2, 0x000000)
+            .setScale(this.SCALE.y);
+
+        //header
+        let panel_header = this.add.rectangle(panel.x, panel.y - 450 * this.SCALE.y, 400, 60, 0xffffff, 1)
+            .setStrokeStyle(2, 0x000000)
+            .setScale(this.SCALE.y);
+        let panel_header_label = this.add.text(panel.x, panel.y - 450 * this.SCALE.y, 'Hierarchy Panel', this.TEXTSTYLE.panel_header)
+            .setOrigin(0.5)
+            .setScale(this.SCALE.y);
         
-        let content; //a container that store cards each representing a room
+        //content, a container that store cards each representng a room (and devices if room.data.has('devices') returns true)
+        let content = this.add.container(panel.x - 8 * this.SCALE.y, panel.y - 392 * this.SCALE.y);
+        
+
+        // Behaviour/Reaction
+
+        //hide toggle input
+        this.buttonInteraction([btn_toggle_panel]);
+
+        //populate content
+        this.events.on('populatedaroom', (status)=>{
+            if(status){
+                this.populateHierarchyContent(room_manager.rooms, content);
+            }
+        });
+
+        //view modes
+        this.events.on('view_mode', ()=>{
+            hierarchy_panel.setVisible(true);
+        });
+
+        //activity modes
+        this.events.on('activity_mode', ()=>{
+            hierarchy_panel.setVisible(false);
+        });
+
+        //edit modes
+        this.events.on('edit_mode', ()=>{
+            hierarchy_panel.setVisible(true);
+        });
+
+
+        // Packaging out
+
+        let hierarchy_panel = this.add.container(0, 0, [
+            btn_toggle_panel, panel, 
+            panel_header, panel_header_label,
+            content]);
+
+        return hierarchy_panel
+    }
+
+    //create room card for hierarchy panel, rooms is an array of gameobject (same gameobject as in canvas), container = container to populate (content)
+    populateHierarchyContent(rooms, container){
+        //create card based on room in rooms
+        let previous_card = null;
+        for(let i = 0; i < rooms.length; i++){
+            //simplification
+            let room = rooms[i];
+            let devices = room.getData('devices');
+            let distance = devices.length * 36 * this.SCALE.y;
+
+            //toggle variable for click callback
+            let open = false;
+
+            //card creation
+            let panel = this.add.rectangle(0, 0, 364, 36, 0xffffff, 1)
+                .setStrokeStyle(2, 0x000000)
+                .setScale(this.SCALE.y)
+                .setInteractive()
+                .setData('click_callback', ()=>{
+                    if(open){
+                        //minimize
+                        device_cards.setVisible(false);
+                        card.emit('come', distance);
+                    }
+                    else{
+                        //expand
+                        device_cards.setVisible(true);
+                        card.emit('move', distance);
+                    }
+
+                    open = !open;
+                })
+                .setData('hover_callback', ()=>{
+                    console.log('hover ' + room.getData('room_name'));
+                });
+            let label = this.add.text((9 * this.SCALE.y) - panel.displayWidth / 2, 0, '>' + room.getData('room_name'), this.TEXTSTYLE.panel_content)
+                .setOrigin(0, 0.5)
+                .setScale(this.SCALE.y)
+                .setInteractive();
+            let device_cards = this.add.container(0, 36 * this.SCALE.y)
+                .setVisible(false);
+            let card = this.add.container(0, i * 36 * this.SCALE.y, [panel, label, device_cards]);
+
+            //if room have device, create the devices as cards and save them in the device_cards container
+            for(let j = 0; j < devices.length; j++){
+                let device = devices[j];
+
+                //device card
+                let device_panel = this.add.rectangle(0, 0, 344, 36, 0xffffff, 1)
+                    .setStrokeStyle(2, 0x000000)
+                    .setScale(this.SCALE.y);
+                let device_label = this.add.text((9 * this.SCALE.y) - device_panel.displayWidth / 2, 0, device.getData('device_name'), this.TEXTSTYLE.panel_content)
+                    .setOrigin(0, 0.5)
+                    .setScale(this.SCALE.y);
+                let device_card = this.add.container(10 * this.SCALE.y, j * 36 * this.SCALE.y, [device_panel, device_label]);
+
+                device_cards.add(device_card)
+            }
+
+            // Behaviour
+            this.buttonInteraction([panel, label]);
+
+            if(previous_card != null){
+                //previous card asked for space, this card move and tells the next card to follow up
+                previous_card.on('move', (distance)=>{
+                    card.setY(card.y + distance);
+                    card.emit('move', distance);
+                });
+
+                //previous card asked to get closer, this card move and tells the next card to follow up
+                previous_card.on('come', (distance)=>{
+                    card.setY(card.y - distance);
+                    card.emit('come', distance);
+                });
+            }
+
+            //set previous card in case previous card got clicked and this card have to move
+            previous_card = card;
+            
+            container.add(card);
+        }
     }
 
     createViewControlPanel(){
@@ -278,7 +444,7 @@ export class LandingPage extends Phaser.Scene {
 
 
 
-    //----------------------HELPER FUNCTION----------------------
+    //----------------------FUNCTION----------------------
 
     // Templating nav button ui behaviour, active means this btn was pressed, set btn fillstyle to color, set txt style to bold ('bold') or not bold ('')
     navButtonBehaviour(btn, label, active, color, style){
@@ -296,4 +462,59 @@ export class LandingPage extends Phaser.Scene {
         btn.setFillStyle(color);
         label.setStyle({fontStyle: style});
     };
+
+    //populate room with related device, called in onManagerFinishedLoading, also emit 'populatedaroom' with status argument (true for complete)
+    populateRoomWithDevices(room_manager, device_manager){
+        //simplification
+        let rooms = room_manager.rooms;
+        let dbref = this.registry.get('dbref');
+
+        let room_device_links_ref = dbref.ref(this.registry.get('database'), 'room_device_links');
+
+        for(let i = 0; i < rooms.length; i++){
+            let room_id = rooms[i].getData('room_id');
+            console.log('print: ');
+            console.log(rooms);
+            let query = dbref.query(room_device_links_ref, dbref.orderByChild('room_id'), dbref.equalTo(room_id));
+
+            dbref.get(query).then((snapshot)=>{
+                if(snapshot.exists()){
+                    snapshot.forEach((child_snapshot)=>{
+                        let room_device_link = child_snapshot.val();
+                        let device = device_manager.findDeviceByID(room_device_link.device_id);
+                        
+                        //findDeviceByID return device or null
+                        if(device != null){
+                            rooms[i].getData('devices').push(device);
+                        }
+                    });
+                }
+                //tell when finished populating a room, arg false when not all room are populated
+                this.events.emit('populatedaroom', (i + 1) == rooms.length);
+            })
+            .catch((error)=>{
+                console.log(error.code);
+                console.log(error.message);
+            });
+        }
+    }
+
+    //detects when manager finished loading devices/rooms, called preferably right before manager's instantiation. used to notify populateRoomWithDevices
+    onManagerFinishedLoading(manager_amount, callback){
+        let manager_finished = 0;
+
+        this.events.on('finishedloadingdevices', ()=>{
+            manager_finished ++;
+            if(manager_finished == manager_amount){
+                callback();
+            }
+        });
+
+        this.events.on('finishedloadingrooms', ()=>{
+            manager_finished ++;
+            if(manager_finished == manager_amount){
+                callback();
+            }
+        });
+    }
 }

@@ -1,5 +1,5 @@
 export default class DeviceManager{
-    constructor(scene, auth, database, dbref, canvas, fill_color, stroke_color){
+    constructor(scene, auth, database, dbref, canvas, scale, fill_color, stroke_color){
         this.scene = scene;
 
         this.auth = auth;
@@ -8,6 +8,7 @@ export default class DeviceManager{
         this.devicesref = dbref.ref(database, 'devices');
 
         this.canvas = canvas;//container for rooms and devices
+        this.scale = scale;
         this.devices = [];
 
         this.fill_color = fill_color;
@@ -35,6 +36,7 @@ export default class DeviceManager{
             }
 
             console.log('finishedloadingdevices');
+            this.scene.events.emit('finishedloadingdevices');
         })
         .catch((error)=>{
             console.log(error.code);
@@ -82,8 +84,8 @@ export default class DeviceManager{
         this.dbref.update(this.dbref.ref(this.devicesref, device.getData('room_id')), {
             device_name: device.getData('device_name'),
             device_type: device.getData('device_type'),
-            x: device.x,
-            y: device.y
+            x: device.x / this.scale,
+            y: device.y / this.scale
         })
         .then(()=>{
             console.log('Change saved successfully');
@@ -101,14 +103,36 @@ export default class DeviceManager{
         //remove the obj, query to remove from db, remove connection
     }
 
-    //make and return a rectangle representing a room in database
+    //return device by id, null if not found
+    findDeviceByID(id){
+        let target = null; 
+
+        for(let i = 0; i < this.devices.length; i++){
+            if(this.devices[i].getData('device_id') == id){
+                target = this.devices[i];
+                break;
+            }
+        }
+
+        return target;
+    }
+
+    //make and return a circle representing a device in database
     draw(data){
-        return this.scene.add.rectangle(data.x, data.y, 50, 50, this.fill_color, 0.7)//alpha is hardcoded for now WIP
-            .setStrokeStyle(4, this.stroke_color)
+        let device = this.scene.add.container(data.x * this.scale, data.y * this.scale)
             .setData('device_id', data.device_id)
             .setData('device_name', data.device_name)
             .setData('device_type', data.device_type)
             .setData('state', data.state);
+        let circle = this.scene.add.circle(0, 0, 25, this.fill_color, 1)
+            .setStrokeStyle(2, this.stroke_color)
+            .setScale(this.scale);
+        let label = this.scene.add.text(0, 0, data.device_type.charAt(0).toUpperCase(), {fontFamily: 'Arial', color: '#000000', fontSize: 30, fontStyle:'bold'})
+            .setOrigin(0.5)
+            .setScale(this.scale);
+
+        device.add([circle, label]);
+        return device;
     }
 
 }

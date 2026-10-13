@@ -1,5 +1,5 @@
 export default class RoomManager{
-    constructor(scene, auth, database, dbref, canvas, fill_color, stroke_color){
+    constructor(scene, auth, database, dbref, canvas, scale, fill_color, stroke_color){
         this.scene = scene;
 
         this.auth = auth;
@@ -8,6 +8,7 @@ export default class RoomManager{
         this.roomsref = dbref.ref(database, 'rooms');
 
         this.canvas = canvas;//container for rooms and devices
+        this.scale = scale;
         this.rooms = [];
 
         this.fill_color = fill_color;
@@ -35,6 +36,7 @@ export default class RoomManager{
             }
 
             console.log('finishedloadingrooms');
+            this.scene.events.emit('finishedloadingrooms');
         })
         .catch((error)=>{
             console.log(error.code);
@@ -81,8 +83,8 @@ export default class RoomManager{
         //update the room
         this.dbref.update(this.dbref.ref(this.roomsref, room.getData('room_id')), {
             room_name: room.getData('room_name'),
-            x: room.x,
-            y: room.y,
+            x: room.x / this.scale,
+            y: room.y / this.scale,
             width: room.width,
             height: room.height
         })
@@ -104,10 +106,27 @@ export default class RoomManager{
 
     //make and return a rectangle representing a room in database
     draw(data){
-        return this.scene.add.rectangle(data.x, data.y, data.width, data.height, this.fill_color, 0.7)//alpha is hardcoded for now WIP
-            .setStrokeStyle(4, this.stroke_color)
+        let room = this.scene.add.container(data.x * this.scale, data.y * this.scale)
             .setData('room_id', data.room_id)
-            .setData('room_name', data.room_name);
+            .setData('room_name', data.room_name)
+            .setData('devices', []);
+        let rectangle = this.scene.add.rectangle(0, 0, data.width, data.height, this.fill_color, 0.7)
+            .setStrokeStyle(2, this.stroke_color)
+            .setScale(this.scale);
+        let label = this.scene.add.text(0, 0, data.room_name, {fontFamily: 'Arial', color: '#000000', fontSize: 30})
+            .setOrigin(0.5)
+            .setScale(this.scale);
+        //auto rotate label upon creation, need to also be implemented during editing mode
+        if(label.width > rectangle.width && rectangle.width < rectangle.height){
+            label.setRotation(Math.PI / 2);
+            label.setStyle({fixedWidth: rectangle.displayHeight});
+        }
+        else if(label.width > rectangle.width){
+            label.setStyle({fixedWidth: rectangle.displayWidth});
+        }
+
+        room.add([rectangle, label]);
+        return room;
     }
 
 }
