@@ -15,18 +15,23 @@ export default class ActivityPageComponent {
         this.heightThreshold = null;
         this.overflow = false;
         this.scrollBar = null;
+
+        this.xStart = scene.HORIZON.start;
+        this.xEnd = scene.HORIZON.end;
+        this.yStart = scene.VERTICAL.center;
+        this.yEnd = scene.VERTICAL.end;
         
         //this.CreateActivityPage(scene.HORIZON.start, scene.HORIZON.end, scene.VERTICAL.center, scene.VERTICAL.end);
     }
 
     //create content/activity panel by calling this function
-    CreateActivityPage (xStart, xEnd, yStart, yEnd) { //xStart for horizontal start, xEnd = horizontal end, yStart for vertical start and yEnd for vertical end. (basically define the border boundary/edge)
+    CreateActivityPage (xStart = this.xStart, xEnd = this.xEnd, yStart = this.yStart, yEnd = this.yEnd) { //xStart for horizontal start, xEnd = horizontal end, yStart for vertical start and yEnd for vertical end. (basically define the border boundary/edge)
         //initialize
         let scope = this.scene;
 
         //layout setting
         let margin = 12;
-        let padding = 5;
+        let padding = 0;
         let bgColor = 0xffffff;
         let borderColor = 0x000000;
         let borderThickness = 2;
@@ -57,7 +62,7 @@ export default class ActivityPageComponent {
             .setStrokeStyle(borderThickness, borderColor, 1)
             .setDepth(2);
         //create a shape to be used for mask
-        let frameShape = scope.add.rectangle(
+        this.frameShape = scope.add.rectangle(
             border.x + padding,
             border.y + padding,
             border.width - 2 * padding,
@@ -68,15 +73,15 @@ export default class ActivityPageComponent {
             .setOrigin(0,0)
             .setVisible(false);
         //create frame for hitbox of scroll behaviour
-        let frame = scope.add.rectangle(frameShape.x, frameShape.y, frameShape.width, frameShape.height, 0x00ff00)
+        let frame = scope.add.rectangle(this.frameShape.x, this.frameShape.y, this.frameShape.width, this.frameShape.height, 0xffffff)
             .setOrigin(0,0);
         this.heightThreshold = frame.height;
         //create the mask (to use the mask: "gameobject.setMask(this.mask);")
-        this.mask = new Phaser.Display.Masks.BitmapMask(scope, frameShape);
+        this.mask = this.frameShape.createGeometryMask();
 
 
         //create the frame container
-        this.frameContainer = scope.add.container(frameShape.x, frameShape.y);
+        this.frameContainer = scope.add.container(this.frameShape.x, this.frameShape.y);
         this.frameContainer.setMask(this.mask);
 
         //create the content container and put to frame container
@@ -170,6 +175,8 @@ export default class ActivityPageComponent {
             .setAlign("left")
             .setFill("#000000")
             .setStroke("#000000", 0)
+            .setPadding(3)
+            .setFixedSize(this.frameShape.width, 0)
             .setResolution(2)
             .setDepth(1);
         
