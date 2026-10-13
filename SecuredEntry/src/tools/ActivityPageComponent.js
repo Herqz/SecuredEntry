@@ -16,7 +16,7 @@ export default class ActivityPageComponent {
         this.overflow = false;
         this.scrollBar = null;
         
-        this.CreateActivityPage(scene.HORIZON.start, scene.HORIZON.end, scene.VERTICAL.center, scene.VERTICAL.end);
+        //this.CreateActivityPage(scene.HORIZON.start, scene.HORIZON.end, scene.VERTICAL.center, scene.VERTICAL.end);
     }
 
     //create content/activity panel by calling this function
