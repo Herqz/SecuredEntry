@@ -47,7 +47,7 @@ export default class ActivityPanelComponent {
         this.originY = 0.5; //0-1 float
         this.newLineGap = 3; //gap between new line when pushing a log into the panel
         
-//*
+/*
         //testing
         this.CreateActivityPanel(scope.HORIZON.center, scope.VERTICAL.center).setOrigin(0.5, 0.5);
         this.PushLog('asdf', 'asdf', 'asdf', 'asdf');

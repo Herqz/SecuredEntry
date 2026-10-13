@@ -1,12 +1,26 @@
 export default class ActivityPageComponent {
-    //this class is used by:
-    //importing: 'import ActivityPageComponent from "../tools/ActivityPageComponent.js";'
-    //create object: 'let activityPageComponent = ActivityPageComponent(scene);'
-    //call function: 'activityPageComponent.CreateActivityPage(...)';
+    //to use:
+    //1. import it "import ActivityPageComponent from '../tools/ActivityPageComponent.js';"
+    //2. create new object with this class "let activityPageComponent = ActivityPageComponent(scene);"
+    //3. call CreateActivityPage() function "activityPageComponent.CreateActivityPage(...);"
+
+    //function to create page
+    CreateActivityPage = null; //(xStart = this.xStart, xEnd = this.xEnd, yStart = this.yStart, yEnd = this.yEnd)
+
+    //function to add logs
+    PushLog = null; //(timestamp = 'dd/mm/yyyy hh:mm:ss', rooms = 'meeting1, office', device = 'device_name1', state = 'open/closed')
+
+    //set page activity (true: active; false: inactive) recursively, will hide root
+    setActive = null; //(activity = true)
+
+    //recursive setActive, used in setActive. make the container in the parameter recursively setActive()
+    RecursiveSetActive = null; //(container, activity = true)
+
 
     //constructor, create this class with scene as context
     constructor(scene) {
         this.scene = scene;
+        this.root = null; //encapsulate everything
         this.frameShape = null; //used for bitmap masking
         this.mask = null;
         this.frameContainer = null; //hold this.content
@@ -21,13 +35,26 @@ export default class ActivityPageComponent {
         this.yStart = scene.VERTICAL.center;
         this.yEnd = scene.VERTICAL.end;
         
-        //this.CreateActivityPage(scene.HORIZON.start, scene.HORIZON.end, scene.VERTICAL.center, scene.VERTICAL.end);
+
+/*
+        //testing
+        this.CreateActivityPage(scene.HORIZON.start, scene.HORIZON.end, scene.VERTICAL.center, scene.VERTICAL.end);
+        this.PushLog();
+        this.PushLog("15/05/2026 13:34:46", "meeting1", "window_meeting1_2", "Open");
+        this.PushLog("15/05/2026 13:41:28", "meeting1, office", "door_office_meeting1_1", "Open");
+        for (let i = 0; i < 30; i++) {
+            this.PushLog();
+        }
+        this.PushLog("15/05/2026 13:41:28", "meeting1, office", "door_office_meeting1_1", "Open");
+        this.setActive(false);
+//*/
     }
 
     //create content/activity panel by calling this function
-    CreateActivityPage (xStart = this.xStart, xEnd = this.xEnd, yStart = this.yStart, yEnd = this.yEnd) { //xStart for horizontal start, xEnd = horizontal end, yStart for vertical start and yEnd for vertical end. (basically define the border boundary/edge)
+    CreateActivityPage = function (xStart = this.xStart, xEnd = this.xEnd, yStart = this.yStart, yEnd = this.yEnd) { //xStart for horizontal start, xEnd = horizontal end, yStart for vertical start and yEnd for vertical end. (basically define the border boundary/edge)
         //initialize
         let scope = this.scene;
+        this.root = scope.add.container(0, 0); //uses world coordinate
 
         //layout setting
         let margin = 12;
@@ -48,6 +75,8 @@ export default class ActivityPageComponent {
             )
             .setOrigin(0,0)
             .setDepth(0);
+        this.root.add(bg);
+
         //create border
         let border = scope.add.rectangle(
             bg.x + margin,
@@ -61,6 +90,8 @@ export default class ActivityPageComponent {
             .setRounded(borderRounded)
             .setStrokeStyle(borderThickness, borderColor, 1)
             .setDepth(2);
+        this.root.add(border);
+
         //create a shape to be used for mask
         this.frameShape = scope.add.rectangle(
             border.x + padding,
@@ -72,16 +103,27 @@ export default class ActivityPageComponent {
             )
             .setOrigin(0,0)
             .setVisible(false);
+        
         //create frame for hitbox of scroll behaviour
-        let frame = scope.add.rectangle(this.frameShape.x, this.frameShape.y, this.frameShape.width, this.frameShape.height, 0xffffff)
+        let frame = scope.add.rectangle(
+            this.frameShape.x,
+            this.frameShape.y,
+            this.frameShape.width,
+            this.frameShape.height,
+            0xffffff)
             .setOrigin(0,0);
         this.heightThreshold = frame.height;
+        this.root.add(frame);
+
         //create the mask (to use the mask: "gameobject.setMask(this.mask);")
         this.mask = this.frameShape.createGeometryMask();
 
 
         //create the frame container
         this.frameContainer = scope.add.container(this.frameShape.x, this.frameShape.y);
+        this.root.add(this.frameContainer);
+
+        //mask the frame container
         this.frameContainer.setMask(this.mask);
 
         //create the content container and put to frame container
@@ -99,8 +141,6 @@ export default class ActivityPageComponent {
         //set scroll behaviour
         frame.setData('classRef', this);
         frame.on("wheel", function(pointer, dx, dy, dz, event) {
-            console.log('frame.on.wheel called');
-            
             //get classRef
             let classRef = this.getData('classRef');
             //get target
@@ -143,21 +183,12 @@ export default class ActivityPageComponent {
             0x333333
             )
             .setVisible(false);
+        this.root.add(this.scrollBar);
 
-
-        //testing adding log
-        this.PushLog();
-        this.PushLog("15/05/2026 13:34:46", "meeting1", "window_meeting1_2", "Open");
-        this.PushLog("15/05/2026 13:41:28", "meeting1, office", "door_office_meeting1_1", "Open");
-        for (let i = 0; i < 30; i++) {
-            this.PushLog();
-        }
-        this.PushLog("15/05/2026 13:41:28", "meeting1, office", "door_office_meeting1_1", "Open");
-
-    }
+    };
 
     //function for pushing activity log into the content
-    PushLog(timestamp = 'dd/mm/yyyy hh:mm:ss', rooms = 'meeting1, office', device = 'device_name1', state = 'open/closed') {
+    PushLog = function (timestamp = 'dd/mm/yyyy hh:mm:ss', rooms = 'meeting1, office', device = 'device_name1', state = 'open/closed') {
         //initialize
         let scope = this.scene;
         //setting
@@ -171,7 +202,7 @@ export default class ActivityPageComponent {
             )
             .setOrigin(0,0)
             .setFontSize(18)
-            .setFontFamily('"calibri"')
+            .setFontFamily('"arial"')
             .setAlign("left")
             .setFill("#000000")
             .setStroke("#000000", 0)
@@ -198,8 +229,17 @@ export default class ActivityPageComponent {
         if (this.overflow && this.scrollBar.visible) {
             //show scrollBar
         }
-    }
+    };
 
+
+
+    //function to set activity of component
+    setActive = function(activity = true) {
+        //set root activity
+        this.RecursiveSetActive(this.root, activity);
+        //hide root
+        this.root.setVisible(false);
+    };
 
 
     //scroll bar
@@ -209,5 +249,21 @@ export default class ActivityPageComponent {
 
     //private function ===============================================================================================================================================================
 
+    RecursiveSetActive(container, activity = true) {
+        //set all
+        for (let i = 0; i < container.getAll().length; i++) {
+            //if it's a container, recurr it
+            if (container.getAll()[i].type === "Container") {
+                //recurr it
+                this.RecursiveSetActive(container.getAll()[i], activity);
+            }
+            //if it's not, set it
+            else {
+                container.getAll()[i].setActive(activity);
+            }
+            //as a container, set itself at the end
+            container.setActive(activity);
+        }
+    }
 
 }
