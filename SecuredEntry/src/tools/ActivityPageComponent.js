@@ -136,7 +136,8 @@ export default class ActivityPageComponent {
             5,
             100,
             0x333333
-            );
+            )
+            .setVisible(false);
 
 
         //testing adding log
