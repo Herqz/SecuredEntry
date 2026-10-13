@@ -20,7 +20,7 @@ export default class RoomManager{
     init(){
         if(this.auth.currentUser == null) return;
         
-        let query = this.dbref.query(this.roomsref, this.dbref.orderByChild('uid'), this.dbref.equalTo(this.auth.currentUser.uid));
+        let query = this.dbref.query(this.roomsref, this.dbref.orderByChild('user_id'), this.dbref.equalTo(this.auth.currentUser.uid));
 
         this.dbref.get(query).then((snapshot)=>{
             if(snapshot.exists()){
@@ -35,6 +35,10 @@ export default class RoomManager{
             }
 
             console.log('finishedloadingrooms');
+        })
+        .catch((error)=>{
+            console.log(error.code);
+            console.log(error.message);
         });
     }
 
