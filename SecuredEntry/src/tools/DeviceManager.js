@@ -81,7 +81,7 @@ export default class DeviceManager{
     //update device's data in db based on the device's position and 'device_name'
     updateDevice(device){
         //update the device
-        this.dbref.update(this.dbref.ref(this.devicesref, device.getData('room_id')), {
+        this.dbref.update(this.dbref.ref(this.devicesref, device.getData('device_id')), {
             device_name: device.getData('device_name'),
             device_type: device.getData('device_type'),
             x: device.x / this.scale,
@@ -123,13 +123,22 @@ export default class DeviceManager{
             .setData('device_id', data.device_id)
             .setData('device_name', data.device_name)
             .setData('device_type', data.device_type)
-            .setData('state', data.state);
-        let circle = this.scene.add.circle(0, 0, 25, this.fill_color, 1)
+            .setData('state', data.state)
+            .setData('rooms', []);
+        let circle = this.scene.add.circle(0, 0, 25, (data.state == "closed")? this.fill_color : 0xff3263, 1)
             .setStrokeStyle(2, this.stroke_color)
             .setScale(this.scale);
         let label = this.scene.add.text(0, 0, data.device_type.charAt(0).toUpperCase(), {fontFamily: 'Arial', color: '#000000', fontSize: 30, fontStyle:'bold'})
             .setOrigin(0.5)
             .setScale(this.scale);
+
+        //monitor device's state
+        let state_ref = this.dbref.ref(this.database, "devices/" + data.device_id + "/state");
+        this.dbref.onValue(state_ref, (live_snapshot)=>{
+            let state = live_snapshot.val();
+            circle.setFillStyle((state == "closed")? this.fill_color : 0xff3263);
+        });
+        
 
         device.add([circle, label]);
         return device;

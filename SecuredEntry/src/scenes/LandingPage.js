@@ -1,5 +1,7 @@
 import RoomManager from "../tools/RoomManager.js";
 import DeviceManager from "../tools/DeviceManager.js";
+import ActivityPageComponent from "../tools/ActivityPageComponent.js";
+import ActivityPanelComponent from "../tools/ActivityPanelComponent.js";
 
 export class LandingPage extends Phaser.Scene {
     constructor() {
@@ -62,6 +64,7 @@ export class LandingPage extends Phaser.Scene {
         //populate room's devices after room and device manager finished loading 
         this.onManagerFinishedLoading(2, ()=>{
             this.populateRoomWithDevices(room_manager, device_manager);
+            this.populateDeviceWithRooms(room_manager, device_manager);
         })
 
         //to control rooms and devices, WIP -> add, edit, delete
@@ -72,7 +75,16 @@ export class LandingPage extends Phaser.Scene {
         let navbar = this.createNavigationBar(0xd9d9d9, 0xd9d9d9, 0x000000, 0x00ffff);
 
         //hierarchy panel
-        let hierarchy_panel = this.createHierarchyPanel(room_manager, 0xff914d)
+        let hierarchy_panel = this.createHierarchyPanel(room_manager, 0xff914d);
+
+        //activity page need device populated with rooms
+        this.events.on('populatedadevice', (status)=>{
+            if(status){
+                this.createActivityPage(device_manager);//new
+            }
+        });
+
+        this.createActivityPanel();
 
 
         // Input Initialization
@@ -398,11 +410,78 @@ export class LandingPage extends Phaser.Scene {
     }
 
     createActivityPanel(){
+        //let activity_panel_component = new ActivityPanelComponent(this); 
 
+        //
+        //activity_panel_component.CreateActivityPanel(this.HORIZON.end - 210 * this.SCALE.y, this.VERTICAL.center - 180 * this.SCALE.y, 420 * this.SCALE.y, 620 * this.SCALE.y)
     }
 
     createInspectorPanel(){
         //------------------------------------WIP------------------------------------
+    }
+
+    //doesnt return the gameobject
+    createActivityPage(device_manager){
+        if(this.registry.get('auth').currentUser == null) return;
+        //simplification
+        let dbref = this.registry.get('dbref');
+        let user_log_ref = dbref.ref(this.registry.get('database'), 'logs/' + this.registry.get('auth').currentUser.uid);
+
+
+        //tools to make the activity page
+        let activity_page_component = new ActivityPageComponent(this);
+
+        //create activity_page
+        activity_page_component.CreateActivityPage(this.HORIZON.start, this.HORIZON.end, this.VERTICAL.start + 100 * this.SCALE.y, this.VERTICAL.end)
+        
+        //live data for 50 most recent log then monitor for new log
+        let query = dbref.query(user_log_ref, dbref.orderByKey(), dbref.limitToLast(50))
+        dbref.onChildAdded(query, (snapshot)=>{
+            let data = snapshot.val();
+
+            let device = device_manager.findDeviceByID(data.device_id);
+            let rooms_related = device.getData('rooms');
+
+            //build string for related rooms
+            let string = '';
+            for(let i = 0; i < rooms_related.length; i++){
+                if(i != 0){
+                    string = string + ', ';
+                }
+                string = string + rooms_related[i].getData('room_name');
+            }
+
+            activity_page_component.PushLog(
+                data.timestamp, 
+                string, 
+                device.getData('device_name'), 
+                data.state);
+        });
+
+
+        // Behavior
+
+        //default mode
+        activity_page_component.setActive(false);
+
+        //view modes
+        this.events.on('view_mode', ()=>{
+            activity_page_component.setActive(false);
+        });
+
+        //activity modes
+        this.events.on('activity_mode', ()=>{console.log('appear!');
+            activity_page_component.setActive(true);
+        });
+
+        //edit modes
+        this.events.on('edit_mode', ()=>{
+            activity_page_component.setActive(false);
+        });
+
+
+
+        return activity_page_component;
     }
 
 
@@ -491,6 +570,39 @@ export class LandingPage extends Phaser.Scene {
                 }
                 //tell when finished populating a room, arg false when not all room are populated
                 this.events.emit('populatedaroom', (i + 1) == rooms.length);
+            })
+            .catch((error)=>{
+                console.log(error.code);
+                console.log(error.message);
+            });
+        }
+    }
+
+    //just like populateRoomWithDevices
+    populateDeviceWithRooms(room_manager, device_manager){
+        //simplification
+        let devices = device_manager.devices;
+        let dbref = this.registry.get('dbref');
+
+        let room_device_links_ref = dbref.ref(this.registry.get('database'), 'room_device_links');
+
+        for(let i = 0; i < devices.length; i++){
+            let device_id = devices[i].getData('device_id');
+            let query = dbref.query(room_device_links_ref, dbref.orderByChild('device_id'), dbref.equalTo(device_id));
+
+            dbref.get(query).then((snapshot)=>{
+                if(snapshot.exists()){
+                    snapshot.forEach((child_snapshot)=>{
+                        let room_device_link = child_snapshot.val();
+                        let room = room_manager.findRoomByID(room_device_link.room_id);
+
+                        if(room != null){
+                            devices[i].getData('rooms').push(room);
+                        }
+                    });
+                }
+                //tell when finished populating a device, arg false when not all room are populated
+                this.events.emit('populatedadevice', (i + 1) == devices.length);
             })
             .catch((error)=>{
                 console.log(error.code);

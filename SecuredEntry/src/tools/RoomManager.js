@@ -103,6 +103,20 @@ export default class RoomManager{
     removeRoom(obj){
         //remove the obj, query to remove from db, remove connection
     }
+    
+    //return room by id, null if not found
+    findRoomByID(id){
+        let target = null; 
+
+        for(let i = 0; i < this.rooms.length; i++){
+            if(this.rooms[i].getData('room_id') == id){
+                target = this.rooms[i];
+                break;
+            }
+        }
+
+        return target;
+    }
 
     //make and return a rectangle representing a room in database
     draw(data){

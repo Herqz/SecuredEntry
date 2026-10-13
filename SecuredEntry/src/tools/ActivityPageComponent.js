@@ -5,16 +5,16 @@ export default class ActivityPageComponent {
     //3. call CreateActivityPage() function "activityPageComponent.CreateActivityPage(...);"
 
     //function to create page
-    CreateActivityPage = null; //(xStart = this.xStart, xEnd = this.xEnd, yStart = this.yStart, yEnd = this.yEnd)
+    //CreateActivityPage = null; //(xStart = this.xStart, xEnd = this.xEnd, yStart = this.yStart, yEnd = this.yEnd)
 
     //function to add logs
-    PushLog = null; //(timestamp = 'dd/mm/yyyy hh:mm:ss', rooms = 'meeting1, office', device = 'device_name1', state = 'open/closed')
+    //PushLog = null; //(timestamp = 'dd/mm/yyyy hh:mm:ss', rooms = 'meeting1, office', device = 'device_name1', state = 'open/closed')
 
     //set page activity (true: active; false: inactive) recursively, will hide root
-    setActive = null; //(activity = true)
+    //setActive = null; //(activity = true)
 
     //recursive setActive, used in setActive. make the container in the parameter recursively setActive()
-    RecursiveSetActive = null; //(container, activity = true)
+    //RecursiveSetActive = null; //(container, activity = true)
 
 
     //constructor, create this class with scene as context
@@ -238,7 +238,7 @@ export default class ActivityPageComponent {
         //set root activity
         this.RecursiveSetActive(this.root, activity);
         //hide root
-        this.root.setVisible(false);
+        this.root.setVisible(activity);
     };
 
 

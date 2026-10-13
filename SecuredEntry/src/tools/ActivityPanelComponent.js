@@ -6,19 +6,19 @@ export default class ActivityPanelComponent {
 
 
     //function to create the component, returns class reference that creates the component
-    CreateActivityPanel = null; //(x = this.x, y = this.y, width = this.width, height = this.height, originX = this.originX, originY = this.originY)
+    //CreateActivityPanel = null; //(x = this.x, y = this.y, width = this.width, height = this.height, originX = this.originX, originY = this.originY)
 
     //function to add a log
-    PushLog = null; //(timestamp = "dd/mm/yyyy hh:mm:ss", device = "device1", state = "open"/"closed")
+    //PushLog = null; //(timestamp = "dd/mm/yyyy hh:mm:ss", device = "device1", state = "open"/"closed")
     
     //function to set position of the component
-    setPosition = null; //(x = this.x, y = this.y)
+    //setPosition = null; //(x = this.x, y = this.y)
     
     //function to set origin of the component
-    setOrigin = null; //(x = this.xOrigin, y = this.yOrigin)
+    //setOrigin = null; //(x = this.xOrigin, y = this.yOrigin)
     
     //function to reflect origin onto the component (this get called automatically from setOrigin method)
-    UpdateOrigin = null;
+    //UpdateOrigin = null;
 
 
 
