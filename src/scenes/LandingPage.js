@@ -140,7 +140,7 @@ export class LandingPage extends Phaser.Scene {
         let bar = this.add.rectangle(this.HORIZON.center, this.VERTICAL.start, this.DEFAULTCANVAS.x, 100, bar_color, 1)
             .setOrigin(0.5, 0)
             .setStrokeStyle(2, stroke_color)
-            .setScale(this.SCALE.y);
+            .setScale(1, this.SCALE.y);
 
 
         // Buttons
