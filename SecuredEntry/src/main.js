@@ -6,7 +6,7 @@
 //Import firebase SDK
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-analytics.js";
-import { getDatabase, ref, set, get, onValue, onChildAdded, query, orderByChild, orderByKey, equalTo, update, push, limitToLast } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
+import { getDatabase, ref, set, get, child, onValue, onChildAdded, query, orderByChild, orderByKey, equalTo, update, push, limitToLast } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 
 //Import scenes
@@ -56,7 +56,7 @@ const config = {
     callbacks: {
         preBoot: (game)=>{
             game.registry.set('database', db);
-            game.registry.set('dbref', { ref, set, get, onValue, onChildAdded, query, orderByChild, orderByKey, equalTo, update, push, limitToLast });
+            game.registry.set('dbref', { ref, set, get, child, onValue, onChildAdded, query, orderByChild, orderByKey, equalTo, update, push, limitToLast });
             game.registry.set('auth', auth);
             game.registry.set('authref', { createUserWithEmailAndPassword, signInWithEmailAndPassword })
         }

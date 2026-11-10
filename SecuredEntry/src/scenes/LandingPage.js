@@ -9,6 +9,31 @@ export class LandingPage extends Phaser.Scene {
     }
 
     create() {
+        // Authorization Demonstration
+        let target_id = 'device1';
+        let target_ref = this.registry.get('dbref').ref(this.registry.get('database'), 'devices/' + target_id);
+
+        //let query = this.registry.get('dbref').query(target_ref);
+        
+        try{
+            this.registry.get('dbref').get(target_ref)
+                .then((snapshot)=>{
+                    if(snapshot.exists()){
+                        let data = snapshot.val();
+                        console.log(data);
+                    }
+                    else{
+                        console.log('target not found');
+                    }
+                })
+                .catch((error)=>{
+                    console.log(error.message);
+                });
+        }
+        catch(error){
+            console.log(error.message);
+        }
+
         // Constant Variable
         this.HORIZON = {
             start: 0,
