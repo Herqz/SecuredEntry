@@ -31,7 +31,7 @@ export const backend = {
     //register (create a new account)
     async Register(email, password) {
         const result = await fetch(
-            FastifyServer + '/auth/register/',
+            FastifyServer + '/auth/register',
             {
                 method: 'POST',
                 headers: {
@@ -47,7 +47,7 @@ export const backend = {
         //get the data
         const data = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: data.message};
         }
 
         //set this object's attribute
@@ -95,7 +95,7 @@ export const backend = {
         //get the data
         const data = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: data.message};
         }
 
         //set the attribute
