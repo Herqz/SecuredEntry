@@ -1,3 +1,4 @@
+import { backend } from '../tools/BackendServerApi.js';
 export class Login extends Phaser.Scene {
     constructor() {
         super('Login');
@@ -173,18 +174,26 @@ export class Login extends Phaser.Scene {
         catch(error){
             
         }
-        this.events.on('submit_login', ()=>{
+        this.events.on('submit_login', async ()=>{
             console.log('logging in...');
             try{
-                this.registry.get('authref').signInWithEmailAndPassword(
-                    this.registry.get('auth'),
-                    (username_text.text.trim() + '@secure.entry.com'),
+                //attempt sign in via backend
+                await backend.Login(
+                    username_text.text.trim() + '@secure.entry.com',
                     password_text.text
                 )
-                .then(()=>{
-                    console.log('successfully logged in!');
-                    this.scene.start('LandingPage')
-                })
+                .then(
+                    //run callback
+                    (response)=>{
+                        //check if response is valid
+                        if (response.message !== undefined) {
+                            return console.error('error: ', response);
+                        }
+                        //otherwise log in successfuly
+                        console.log('successfully logged in!');
+                        this.scene.start('LandingPage')
+                    }
+                )
                 .catch((error) => {
                     console.log(error.message);
                 });
@@ -308,15 +317,22 @@ export class Login extends Phaser.Scene {
         this.events.on('submit_sign_up', ()=>{
             console.log('creating account...');
             try{
-                this.registry.get('authref').createUserWithEmailAndPassword(
-                    this.registry.get('auth'),
-                    (username_text.text.trim() + '@secure.entry.com'),
+                //register via backend
+                backend.Register(
+                    username_text.text.trim() + '@secure.entry.com',
                     password_text.text
                 )
-                .then(()=>{
-                    console.log('successfully created an account and logged in!');
-                    this.scene.start('LandingPage')
-                })
+                .then(
+                    //run callback
+                    (response)=>{
+                        //get error
+                        if (response.message !== undefined) {
+                            return console.log('Error: ', response.message);
+                        }
+                        console.log('successfully created an account and logged in!');
+                        this.scene.start('LandingPage')
+                    }
+                )
                 .catch((error)=>{
                     console.log(error.message);
                 });
