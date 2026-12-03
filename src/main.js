@@ -9,6 +9,9 @@ import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.0.0/firebase
 import { getDatabase, ref, set, get, onValue, onChildAdded, query, orderByChild, orderByKey, equalTo, update, push, limitToLast } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-database.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-auth.js";
 
+//Import fetchEventSource from @microsoft/fetch-event-source 
+import { fetchEventSource as microsoftFetchEventSource } from "https://cdn.jsdelivr.net/npm/@microsoft/fetch-event-source@2.0.1/+esm";
+
 //Import scenes
 import { Login } from './scenes/Login.js';
 import { LandingPage } from './scenes/LandingPage.js';
@@ -59,9 +62,12 @@ const config = {
             game.registry.set('dbref', { ref, set, get, onValue, onChildAdded, query, orderByChild, orderByKey, equalTo, update, push, limitToLast });
             game.registry.set('auth', auth);
             game.registry.set('authref', { createUserWithEmailAndPassword, signInWithEmailAndPassword })
+            game.registry.set('fetchEventSource', microsoftFetchEventSource);
         }
     }
 }
 
 new Phaser.Game(config);
-            
+
+//export fetchEventSource
+export const fetchEventSource = microsoftFetchEventSource;
