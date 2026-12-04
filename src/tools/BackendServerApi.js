@@ -45,26 +45,30 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
+        //if error found
         if (!result.ok) {
-            return {message: data.message};
+            return {message: response.message};
         }
 
         //set this object's attribute
-        this.idToken = data.idToken;
-        this.refreshToken = data.refreshToken;
-        this.expiresIn = data.expiresIn;
+        this.idToken = response.data.idToken;
+        this.refreshToken = response.data.refreshToken;
+        this.expiresIn = response.data.expiresIn;
 
 
-        return data;
+        return response;
 
         /*
         returns:
         {
+            data:
+            {
             'uid': "xx...",
             'idToken': "xx...",
             'refreshToken': "xx...",
             'expiresIn': "3600"
+            }
         }
         
         note: use this idToken for your idToken in the Authorization header//*/
@@ -93,27 +97,30 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {message: data.message};
+            return {message: response.message};
         }
 
         //set the attribute
-        this.idToken = data.idToken;
-        this.refreshToken = data.refreshToken;
-        this.expiresIn = data.expiresIn
+        this.idToken = response.data.idToken;
+        this.refreshToken = response.data.refreshToken;
+        this.expiresIn = response.data.expiresIn
 
         /*
         returns:
         {
+            data:
+            {
             'uid': "xx...",
             'idToken': "xx...",
             'refreshToken': "xx...",
             'expiresIn': "3600"
+            }
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -135,9 +142,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -157,7 +164,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -179,9 +186,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -193,7 +200,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -215,9 +222,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -237,7 +244,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -259,9 +266,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -273,7 +280,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -295,9 +302,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -317,7 +324,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -339,9 +346,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -352,7 +359,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -374,9 +381,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -396,7 +403,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -418,9 +425,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -431,7 +438,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -453,9 +460,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -475,7 +482,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -497,9 +504,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -510,7 +517,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -532,9 +539,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -555,7 +562,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -577,9 +584,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -600,7 +607,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -633,9 +640,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -646,7 +653,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -679,9 +686,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -692,7 +699,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -721,9 +728,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -735,7 +742,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -774,9 +781,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -787,7 +794,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -828,9 +835,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -841,7 +848,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -876,9 +883,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -889,7 +896,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -911,9 +918,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -924,7 +931,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -946,9 +953,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -959,7 +966,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -981,9 +988,9 @@ export const backend = {
         );
 
         //get the data
-        const data = await result.json();
+        const response = await result.json();
         if (!result.ok) {
-            return {msg: 'error, failed to load'};
+            return {message: response.message};
         }
 
         /*
@@ -994,7 +1001,7 @@ export const backend = {
         }
         
         //*/
-        return data;
+        return response;
     },
 
 
@@ -1006,9 +1013,11 @@ export const backend = {
     //a function that listens to fastify server for state changes
     async ListenDeviceState (device_id, onStateChangeCallback) { //onStateChangeCallback(device) where device have ".device_id" and ".state"
         //connect to the http connection
+        const controller = new AbortController();
         await fetchEventSource(
             FastifyServer + '/devices/' + device_id + '/events',
             {
+                'signal': controller,
                 'method': 'GET',
                 'headers': {
                     'Authorization': `Bearer ${this.idToken}`,
@@ -1026,9 +1035,9 @@ export const backend = {
                 //on getting a message
                 onmessage(ssEvent) {
                     //get the data
-                    const data = JSON.parse(ssEvent.data);
+                    const response = JSON.parse(ssEvent.data);
                     //constant data should contain '.device_id' and '.state'
-                    onStateChangeCallback(data);
+                    onStateChangeCallback(data, controller);
                 },
                 //on getting an error
                 onerror(error) {
@@ -1036,6 +1045,8 @@ export const backend = {
                 }
             }
         );
+        //returns a controller so front end could stop the connection
+        return controller;
     }
 
 
