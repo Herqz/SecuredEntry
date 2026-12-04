@@ -12,7 +12,7 @@ export default class DeviceManager{
         this.scale = scale;
         this.devices = [];
 
-        this.fill_color = fill_color;
+        this.fill_color = fill_color; //color that represent closed device
         this.stroke_color = stroke_color;
 
         this.init();
@@ -59,7 +59,6 @@ export default class DeviceManager{
             
             //otherwise, load the devices into the variable
             response.data.forEach(function(deviceData) {
-                console.log(deviceData);
                 //draw it into the canvas
                 let device = deviceManager.draw(deviceData);
                 deviceManager.canvas.add(device);
@@ -149,7 +148,6 @@ export default class DeviceManager{
 
     //make and return a circle representing a device in database
     draw(data){
-        console.log('testtestASDF');
         let device = this.scene.add.container(data.x * this.scale, data.y * this.scale)
             .setData('device_id', data.device_id)
             .setData('device_name', data.device_name)
@@ -171,7 +169,18 @@ export default class DeviceManager{
             circle.setFillStyle((state == "closed")? this.fill_color : 0xff3263);
         });
         //*/
-        
+        //get the DeviceManager's reference
+        const deviceManager = this;
+        //add listener on to the device state
+        try{
+            backend.ListenDeviceState(data.device_id, function(device){
+                //update the object's color
+                circle.setFillStyle((device.state === "closed")? deviceManager.fill_color : 0xff3263);
+            });
+        }
+        catch(e) {
+            console.log('DeviceManager.draw Error: ', e);
+        }
 
         device.add([circle, label]);
         return device;
