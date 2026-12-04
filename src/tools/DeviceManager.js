@@ -22,6 +22,9 @@ export default class DeviceManager{
     init(){
         //if user have yet to login, do not proceed
         if(backend.idToken === null) return;
+
+        //get deviceManager reference
+        const deviceManager = this;
         
         /*//old
         let query = this.dbref.query(this.devicesref, this.dbref.orderByChild('user_id'), this.dbref.equalTo(this.auth.currentUser.uid));
@@ -48,9 +51,6 @@ export default class DeviceManager{
 
         //get devices
         backend.GetDevices().then(function(response) {
-            //extract content of the response
-            console.log(response);
-            
             //if user does not have any device
             if (response.message !== undefined) {
                 //console
@@ -58,7 +58,19 @@ export default class DeviceManager{
             }
             
             //otherwise, load the devices into the variable
-            //
+            response.data.forEach(function(deviceData) {
+                console.log(deviceData);
+                //draw it into the canvas
+                let device = deviceManager.draw(deviceData);
+                deviceManager.canvas.add(device);
+
+                //add to list
+                deviceManager.devices.push(device);
+            });
+
+            //device loading is done
+            console.log('finishedloadingdevices');
+            deviceManager.scene.events.emit('finishedloadingdevices');
         });
     }
 
@@ -137,6 +149,7 @@ export default class DeviceManager{
 
     //make and return a circle representing a device in database
     draw(data){
+        console.log('testtestASDF');
         let device = this.scene.add.container(data.x * this.scale, data.y * this.scale)
             .setData('device_id', data.device_id)
             .setData('device_name', data.device_name)
@@ -151,11 +164,13 @@ export default class DeviceManager{
             .setScale(this.scale);
 
         //monitor device's state
+        /*
         let state_ref = this.dbref.ref(this.database, "devices/" + data.device_id + "/state");
         this.dbref.onValue(state_ref, (live_snapshot)=>{
             let state = live_snapshot.val();
             circle.setFillStyle((state == "closed")? this.fill_color : 0xff3263);
         });
+        //*/
         
 
         device.add([circle, label]);
