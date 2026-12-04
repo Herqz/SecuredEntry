@@ -1012,12 +1012,13 @@ export const backend = {
 
     //a function that listens to fastify server for state changes
     async ListenDeviceState (device_id, onStateChangeCallback) { //onStateChangeCallback(device) where device have ".device_id" and ".state"
-        //connect to the http connection
+        //create a controller to tell the backend server when to close the connection
         const controller = new AbortController();
+
+        //connect to the http connection 
         await fetchEventSource(
             FastifyServer + '/devices/' + device_id + '/events',
             {
-                'signal': controller,
                 'method': 'GET',
                 'headers': {
                     'Authorization': `Bearer ${this.idToken}`,
@@ -1026,7 +1027,7 @@ export const backend = {
                 //on opened connection
                 async onopen (response) {
                     //get response status
-                    console.log('Connection status: ' + response.status);
+                    //console.log('Connection status: ' + response.status);
                     //if error found
                     if (!response.ok) {
                         throw new error('Server returned: ' + response.status);
@@ -1035,14 +1036,23 @@ export const backend = {
                 //on getting a message
                 onmessage(ssEvent) {
                     //get the data
-                    const response = JSON.parse(ssEvent.data);
-                    //constant data should contain '.device_id' and '.state'
-                    onStateChangeCallback(data, controller);
+                    const sseData = JSON.parse(ssEvent.data);
+                    //constant sseData should contain '.device_id' and '.state'
+                    onStateChangeCallback(sseData);
                 },
                 //on getting an error
                 onerror(error) {
                     console.error('Live device state SSE error: ', error);
                 }
+            }
+        ).then(
+            /*upon connection:*/
+            function(){
+                //add a listener that will close the connection upon leaving the page
+                window.addEventListener('beforeunload', function() {
+                    //close the connection
+                    controller.abort();
+                });
             }
         );
         //returns a controller so front end could stop the connection
