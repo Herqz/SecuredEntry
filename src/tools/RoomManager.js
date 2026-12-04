@@ -1,3 +1,4 @@
+import { backend } from '../tools/BackendServerApi.js';
 export default class RoomManager{
     constructor(scene, auth, database, dbref, canvas, scale, fill_color, stroke_color){
         this.scene = scene;
@@ -19,8 +20,10 @@ export default class RoomManager{
 
     //on instantiate, populate canvas and rooms
     init(){
-        if(this.auth.currentUser == null) return;
+        //check if user is logged in
+        if(backend.idToken === null) return;
         
+        /*//old
         let query = this.dbref.query(this.roomsref, this.dbref.orderByChild('user_id'), this.dbref.equalTo(this.auth.currentUser.uid));
 
         this.dbref.get(query).then((snapshot)=>{
@@ -42,10 +45,37 @@ export default class RoomManager{
             console.log(error.code);
             console.log(error.message);
         });
+        //*/
+
+        //get the RoomManager reference
+        const roomManager = this;
+
+        //get all the room
+        backend.GetRooms().then(function(response) {
+            //check if user have any room
+            if (response.message !== undefined) {
+                console.log('Error: ', response.message)
+            }
+
+            //otherwise, get all the rooms into the variable
+            response.data.forEach(function(roomData) {
+                //draw the room into the canvas
+                let room = roomManager.draw(roomData);
+                roomManager.canvas.add(room);
+                
+                //add to list
+                roomManager.rooms.push(room);
+            });
+
+            //when loading is done
+            console.log('finishedloadingrooms');
+            this.scene.events.emit('finishedloadingrooms');
+        });
     }
 
     //create a new key for rooms, create the obj through draw using value that would be the default, set in db
     addRoom(){
+        /*//old
         let new_ref = this.dbref.push(this.roomsref);
 
         let obj = this.draw({
@@ -76,11 +106,13 @@ export default class RoomManager{
             console.log(error.code);
             console.log(error.message);
         });
+        //*/
     }
 
     //update room's data in db based on the room's position, size, and 'room_name'
     updateRoom(room){
         //update the room
+        /*//old
         this.dbref.update(this.dbref.ref(this.roomsref, room.getData('room_id')), {
             room_name: room.getData('room_name'),
             x: room.x / this.scale,
@@ -97,6 +129,7 @@ export default class RoomManager{
             console.log(error.code);
             console.log(error.message);
         });
+        //*/
     }
 
     //--------------------------WIP----------------------------
