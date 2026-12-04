@@ -75,6 +75,8 @@ export default class DeviceManager{
 
     //create a new key for devices, create the obj through draw using value that would be the default, set in db
     addDevice(type = 'window'){
+
+        /*//old
         let new_ref = this.dbref.push(this.devicesref);
 
         let obj = this.draw({
@@ -105,11 +107,13 @@ export default class DeviceManager{
             console.log(error.code);
             console.log(error.message);
         });
+        //*/
     }
 
     //update device's data in db based on the device's position and 'device_name'
     updateDevice(device){
         //update the device
+        /*//old
         this.dbref.update(this.dbref.ref(this.devicesref, device.getData('device_id')), {
             device_name: device.getData('device_name'),
             device_type: device.getData('device_type'),
@@ -125,6 +129,7 @@ export default class DeviceManager{
             console.log(error.code);
             console.log(error.message);
         });
+        //*/
     }
 
     //--------------------------WIP----------------------------
@@ -162,7 +167,7 @@ export default class DeviceManager{
             .setScale(this.scale);
 
         //monitor device's state
-        /*
+        /*//old
         let state_ref = this.dbref.ref(this.database, "devices/" + data.device_id + "/state");
         this.dbref.onValue(state_ref, (live_snapshot)=>{
             let state = live_snapshot.val();
