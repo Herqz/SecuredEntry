@@ -1,3 +1,4 @@
+import { backend } from '../tools/BackendServerApi.js';
 export default class DeviceManager{
     constructor(scene, auth, database, dbref, canvas, scale, fill_color, stroke_color){
         this.scene = scene;
@@ -19,8 +20,10 @@ export default class DeviceManager{
 
     //on instantiate, populate canvas and devices
     init(){
-        if(this.auth.currentUser == null) return;
+        //if user have yet to login, do not proceed
+        if(backend.idToken === null) return;
         
+        /*//old
         let query = this.dbref.query(this.devicesref, this.dbref.orderByChild('user_id'), this.dbref.equalTo(this.auth.currentUser.uid));
 
         this.dbref.get(query).then((snapshot)=>{
@@ -41,6 +44,21 @@ export default class DeviceManager{
         .catch((error)=>{
             console.log(error.code);
             console.log(error.message);
+        }); //*/
+
+        //get devices
+        backend.GetDevices().then(function(response) {
+            //extract content of the response
+            console.log(response);
+            
+            //if user does not have any device
+            if (response.message !== undefined) {
+                //console
+                console.log('Error: ', response.message);
+            }
+            
+            //otherwise, load the devices into the variable
+            //
         });
     }
 
