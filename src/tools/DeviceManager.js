@@ -32,7 +32,7 @@ export default class DeviceManager{
         this.dbref.get(query).then((snapshot)=>{
             if(snapshot.exists()){
                 snapshot.forEach((child_snapshot)=>{
-                    let device = this.draw(child_snapshot.val());
+                    let device = this.draw(child_snapshot.val(), 1);
                     this.canvas.add(device);
                     this.devices.push(device);
                 });
@@ -60,7 +60,7 @@ export default class DeviceManager{
             //otherwise, load the devices into the variable
             response.data.forEach(function(deviceData) {
                 //draw it into the canvas
-                let device = deviceManager.draw(deviceData);
+                let device = deviceManager.draw(deviceData, 1);
                 deviceManager.canvas.add(device);
 
                 //add to list
@@ -86,7 +86,7 @@ export default class DeviceManager{
             state: 'open',
             x: 0,
             y: 0
-        });
+        }, 1);
 
         this.dbref.set(new_ref, {
             rid: new_ref.key(),
@@ -152,8 +152,9 @@ export default class DeviceManager{
     }
 
     //make and return a circle representing a device in database
-    draw(data){
+    draw(data, depth){
         let device = this.scene.add.container(data.x * this.scale, data.y * this.scale)
+            .setDepth(depth)
             .setData('device_id', data.device_id)
             .setData('device_name', data.device_name)
             .setData('device_type', data.device_type)

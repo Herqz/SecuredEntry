@@ -29,7 +29,7 @@ export default class RoomManager{
         this.dbref.get(query).then((snapshot)=>{
             if(snapshot.exists()){
                 snapshot.forEach((child_snapshot)=>{
-                    let room = this.draw(child_snapshot.val());
+                    let room = this.draw(child_snapshot.val(), 0);
                     this.canvas.add(room);
                     this.rooms.push(room);
                 });
@@ -60,7 +60,7 @@ export default class RoomManager{
             //otherwise, get all the rooms into the variable
             response.data.forEach(function(roomData) {
                 //draw the room into the canvas
-                let room = roomManager.draw(roomData);
+                let room = roomManager.draw(roomData, 0);
                 roomManager.canvas.add(room);
                 
                 //add to list
@@ -85,7 +85,7 @@ export default class RoomManager{
             y: 0,
             width: 200,
             height: 150
-        });
+        }, 0);
 
         this.dbref.set(new_ref, {
             rid: new_ref.key(),
@@ -152,8 +152,9 @@ export default class RoomManager{
     }
 
     //make and return a rectangle representing a room in database
-    draw(data){
+    draw(data, depth){
         let room = this.scene.add.container(data.x * this.scale, data.y * this.scale)
+            .setDepth(depth)
             .setData('room_id', data.room_id)
             .setData('room_name', data.room_name)
             .setData('devices', []);
