@@ -527,7 +527,7 @@ export const backend = {
     //======================================================================================
 
     //get many rdlinks from one device
-    async GetRdlinksByDeviceId() {
+    async GetRdlinksByDeviceId(device_id) {
         const result = await fetch(
             FastifyServer + '/devices/' + device_id + '/room_device_links',
             {
