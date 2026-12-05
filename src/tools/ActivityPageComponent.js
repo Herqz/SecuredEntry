@@ -242,6 +242,14 @@ export default class ActivityPageComponent {
     };
 
 
+
+    //function to set activity of component
+    setDepth = function(depth = 0) {
+        //set root activity
+        this.RecursiveSetDepth(this.root, depth);
+    };
+
+
     //scroll bar
     UpdateScrollbar() {
         //
@@ -263,6 +271,23 @@ export default class ActivityPageComponent {
             }
             //as a container, set itself at the end
             container.setActive(activity);
+        }
+    }
+
+    RecursiveSetDepth(container, depth = 0) {
+        //set all
+        for (let i = 0; i < container.getAll().length; i++) {
+            //if it's a container, recurr it
+            if (container.getAll()[i].type === "Container") {
+                //recurr it
+                this.RecursiveSetDepth(container.getAll()[i], depth);
+            }
+            //if it's not, set it
+            else {
+                container.getAll()[i].setDepth(depth);
+            }
+            //as a container, set itself at the end
+            container.setDepth(depth);
         }
     }
 

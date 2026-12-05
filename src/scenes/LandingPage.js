@@ -427,23 +427,46 @@ export class LandingPage extends Phaser.Scene {
         //check if user is logged in
         if(backend.idToken === null) return;
 
-        //
+        //tools to make the activity page
+        let activity_page_component = new ActivityPageComponent(this);
+
+        //create activity_page
+        activity_page_component.CreateActivityPage(this.HORIZON.start, this.HORIZON.end, this.VERTICAL.start + 100 * this.SCALE.y, this.VERTICAL.end)
+        
+        //open connection for log SSE via ListenLogUpdate
         console.log('connecting to log SSE');
         let asdf = 0;
         backend.ListenLogUpdate(function(logData) {
-            asdf++;
-            console.log(`[${asdf}]Callback executed: `);
-            console.log(`log amount: ${Object.keys(logData).length}`);
-            console.log(logData);
+            //each log component is called here
+            
+            //get device
+            const device = device_manager.findDeviceByID(logData.device_id);
+            //get related rooms (array)
+            const rooms_related = device.getData('rooms');
+
+            //build string for rooms
+            let string = '';
+            for(let i = 0; i < rooms_related.length; i++){
+                if(i != 0){
+                    string = string + ', ';
+                }
+                string = string + rooms_related[i].getData('room_name');
+            }
+
+            //add the log
+            activity_page_component.PushLog(
+                logData.timestamp, 
+                string, 
+                device.getData('device_name'), 
+                logData.state);
         });
 
-        //old
+        /*//old
         if(this.registry.get('auth').currentUser == null) return;
         //simplification
         let dbref = this.registry.get('dbref');
         let user_log_ref = dbref.ref(this.registry.get('database'), 'logs/' + this.registry.get('auth').currentUser.uid);
-        //*/
-
+        
         //tools to make the activity page
         let activity_page_component = new ActivityPageComponent(this);
 
@@ -473,9 +496,13 @@ export class LandingPage extends Phaser.Scene {
                 device.getData('device_name'), 
                 data.state);
         });
+        //*/
 
 
-        // Behavior
+        //Behavior
+        
+        //set depth
+        activity_page_component.setDepth(10);
 
         //default mode
         activity_page_component.setActive(false);
