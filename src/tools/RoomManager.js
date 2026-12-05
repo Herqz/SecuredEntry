@@ -54,7 +54,12 @@ export default class RoomManager{
         backend.GetRooms().then(function(response) {
             //check if user have any room
             if (response.message !== undefined) {
-                console.log('Error: ', response.message)
+                console.log('Error: ', response.message);
+                //emit event
+                console.log('finishedloadingrooms');
+                roomManager.scene.events.emit('finishedloadingrooms');
+                //exit
+                return;
             }
 
             //otherwise, get all the rooms into the variable

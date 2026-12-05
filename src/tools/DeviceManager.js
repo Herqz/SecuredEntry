@@ -55,6 +55,11 @@ export default class DeviceManager{
             if (response.message !== undefined) {
                 //console
                 console.log('Error: ', response.message);
+                //emit event
+                console.log('finishedloadingdevices');
+                deviceManager.scene.events.emit('finishedloadingdevices');
+                //exit
+                return;
             }
             
             //otherwise, load the devices into the variable
