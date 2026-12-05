@@ -429,8 +429,11 @@ export class LandingPage extends Phaser.Scene {
 
         //
         console.log('connecting to log SSE');
+        let asdf = 0;
         backend.ListenLogUpdate(function(logData) {
-            console.log('Callback executed: ')
+            asdf++;
+            console.log(`[${asdf}]Callback executed: `);
+            console.log(`log amount: ${Object.keys(logData).length}`);
             console.log(logData);
         });
 
