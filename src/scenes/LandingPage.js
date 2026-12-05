@@ -569,11 +569,11 @@ export class LandingPage extends Phaser.Scene {
 
         //each room
         for(let i = 0; i < rooms.length; i++){
+            //preparation for callback
             const context = this;
             const room = rooms[i]
             const room_id = room.getData('room_id');
-            console.log('print: ');
-            console.log(rooms);
+            
             //get rdlink by room id
             backend.GetRdlinksByRoomId(room_id).then(function(response) {
                 //check for error message

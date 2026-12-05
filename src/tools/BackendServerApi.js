@@ -1092,8 +1092,8 @@ export const backend = {
                 onmessage(ssEvent) {
                     //get the data
                     const sseData = JSON.parse(ssEvent.data);
-                    //constant sseData should contain '.device_id' and '.state'//dbref
-                    onStateChangeCallback(sseData);
+                    //constant sseData should contain '.device_id' and '.state'
+                    onAddCallback(sseData);
                 },
                 //on getting an error
                 onerror(error) {
