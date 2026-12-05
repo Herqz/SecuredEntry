@@ -572,7 +572,7 @@ export const backend = {
     //======================================================================================
 
     //get many rdlinks from one room
-    async GetRdlinksByRoomId() {
+    async GetRdlinksByRoomId(room_id) {
         const result = await fetch(
             FastifyServer + '/rooms/' + room_id + '/room_device_links',
             {
@@ -1057,7 +1057,7 @@ export const backend = {
         );
         //returns a controller so front end could stop the connection
         return controller;
-    }
+    },
 
 
 

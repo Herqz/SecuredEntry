@@ -69,7 +69,7 @@ export default class RoomManager{
 
             //when loading is done
             console.log('finishedloadingrooms');
-            this.scene.events.emit('finishedloadingrooms');
+            roomManager.scene.events.emit('finishedloadingrooms');
         });
     }
 
