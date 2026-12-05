@@ -2,6 +2,7 @@ import RoomManager from "../tools/RoomManager.js";
 import DeviceManager from "../tools/DeviceManager.js";
 import ActivityPageComponent from "../tools/ActivityPageComponent.js";
 import ActivityPanelComponent from "../tools/ActivityPanelComponent.js";
+import { backend } from '../tools/BackendServerApi.js';
 
 export class LandingPage extends Phaser.Scene {
     constructor() {
@@ -55,7 +56,8 @@ export class LandingPage extends Phaser.Scene {
         // GameObjects
 
         //contain the gameobjects that represent rooms and devices
-        const canvas = this.add.container(this.HORIZON.center, this.VERTICAL.center + 50 * this.SCALE.y);
+        const canvasRooms = this.add.container(this.HORIZON.center, this.VERTICAL.center + 50 * this.SCALE.y).setDepth(0);
+        const canvasDevices = this.add.container(this.HORIZON.center, this.VERTICAL.center + 50 * this.SCALE.y).setDepth(1);
 
         //gripping the room_manager and device_manager
         let room_manager;
@@ -68,8 +70,8 @@ export class LandingPage extends Phaser.Scene {
         })
 
         //to control rooms and devices, WIP -> add, edit, delete
-        room_manager = this.createRoomManager(canvas, 0xc7ffaf, 0x000000);
-        device_manager = this.createDeviceManager(canvas, 0x32c2ff, 0x000000);
+        room_manager = this.createRoomManager(canvasRooms, 0xc7ffaf, 0x000000);
+        device_manager = this.createDeviceManager(canvasDevices, 0x32c2ff, 0x000000);
 
         //navbar
         let navbar = this.createNavigationBar(0xd9d9d9, 0xd9d9d9, 0x000000, 0x00ffff);
@@ -422,11 +424,22 @@ export class LandingPage extends Phaser.Scene {
 
     //doesnt return the gameobject
     createActivityPage(device_manager){
+        //check if user is logged in
+        if(backend.idToken === null) return;
+
+        //
+        console.log('connecting to log SSE');
+        backend.ListenLogUpdate(function(logData) {
+            console.log('Callback executed: ')
+            console.log(logData);
+        });
+
+        //old
         if(this.registry.get('auth').currentUser == null) return;
         //simplification
         let dbref = this.registry.get('dbref');
         let user_log_ref = dbref.ref(this.registry.get('database'), 'logs/' + this.registry.get('auth').currentUser.uid);
-
+        //*/
 
         //tools to make the activity page
         let activity_page_component = new ActivityPageComponent(this);
@@ -548,12 +561,48 @@ export class LandingPage extends Phaser.Scene {
         let rooms = room_manager.rooms;
         let dbref = this.registry.get('dbref');
 
-        let room_device_links_ref = dbref.ref(this.registry.get('database'), 'room_device_links');
+        //old
+        //let room_device_links_ref = dbref.ref(this.registry.get('database'), 'room_device_links');
 
+        //room counter (used to detect whether all backend GetRdlinksByRoomId asyncronous function is all done)
+        let roomCounter = 0;
+
+        //each room
         for(let i = 0; i < rooms.length; i++){
-            let room_id = rooms[i].getData('room_id');
+            const context = this;
+            const room = rooms[i]
+            const room_id = room.getData('room_id');
             console.log('print: ');
             console.log(rooms);
+            //get rdlink by room id
+            backend.GetRdlinksByRoomId(room_id).then(function(response) {
+                //check for error message
+                if (response.message !== undefined) {
+                    //error found
+                    console.log('Error: ', response.message);
+                    //exit callback
+                    return;
+                }console.log(response);
+
+                //otherwise, data is defined and contains array
+                //get each rdlinks and push device to room's getData('devices') 
+                response.data.forEach(function(rdlink) {
+                    //get device
+                    const device = device_manager.findDeviceByID(rdlink.device_id);
+                    //when device is found
+                    if (device !== null) {
+                        //insert device to room object
+                        room.getData('devices').push(device);
+                    }
+                });
+
+                //one room populating is done
+                roomCounter++;
+                //emit event
+                context.events.emit('populatedaroom', (roomCounter) == rooms.length);
+            });
+
+            /*//old
             let query = dbref.query(room_device_links_ref, dbref.orderByChild('room_id'), dbref.equalTo(room_id));
 
             dbref.get(query).then((snapshot)=>{
@@ -575,19 +624,58 @@ export class LandingPage extends Phaser.Scene {
                 console.log(error.code);
                 console.log(error.message);
             });
+            //*/
         }
     }
 
     //just like populateRoomWithDevices
     populateDeviceWithRooms(room_manager, device_manager){
         //simplification
+        const context = this;
         let devices = device_manager.devices;
         let dbref = this.registry.get('dbref');
 
-        let room_device_links_ref = dbref.ref(this.registry.get('database'), 'room_device_links');
+        //old
+        //let room_device_links_ref = dbref.ref(this.registry.get('database'), 'room_device_links');
 
+        //device counter
+        let deviceCounter = 0;
+
+        //for each device
         for(let i = 0; i < devices.length; i++){
-            let device_id = devices[i].getData('device_id');
+            const device = devices[i]
+            const device_id = device.getData('device_id');
+
+            //call rdlink by device id
+            backend.GetRdlinksByDeviceId(device_id).then(function(response) {
+                //check for error
+                if (response.message !== undefined) {
+                    //console log the error
+                    console.log('Error: ', response.message);
+                    //exit function
+                    return;
+                }
+
+                //otherwise, data is defined and contains an array
+                response.data.forEach(function(rdlink) {
+                    //get room
+                    const room = room_manager.findRoomByID(rdlink.room_id);
+                    
+                    //if room is found
+                    if (room !== null) {
+                        //insert room object into device's list of rooms
+                        device.getData('rooms').push(room);
+                    }
+                });
+
+                //device populating is done, increase couter
+                deviceCounter++;
+                //emit event
+                context.events.emit('populatedadevice', (deviceCounter) == devices.length);
+                console.log('Event: populatedadevice', (deviceCounter) == devices.length)
+            });
+
+            /*//old
             let query = dbref.query(room_device_links_ref, dbref.orderByChild('device_id'), dbref.equalTo(device_id));
 
             dbref.get(query).then((snapshot)=>{
@@ -608,6 +696,7 @@ export class LandingPage extends Phaser.Scene {
                 console.log(error.code);
                 console.log(error.message);
             });
+            //*/
         }
     }
 

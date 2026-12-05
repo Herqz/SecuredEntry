@@ -68,6 +68,9 @@ export default class DeviceManager{
             });
 
             //device loading is done
+            //set depth to devices container
+            deviceManager.canvas.setDepth(1);
+            //emit event
             console.log('finishedloadingdevices');
             deviceManager.scene.events.emit('finishedloadingdevices');
         });

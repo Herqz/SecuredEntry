@@ -68,6 +68,9 @@ export default class RoomManager{
             });
 
             //when loading is done
+            //set the room depth
+            roomManager.canvas.setDepth(0);
+            //emit event
             console.log('finishedloadingrooms');
             roomManager.scene.events.emit('finishedloadingrooms');
         });

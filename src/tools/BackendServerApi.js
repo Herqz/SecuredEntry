@@ -1064,6 +1064,60 @@ export const backend = {
 
 
     //======================================================================================
+
+    //a function that listens to fastify server for state changes
+    async ListenLogUpdate (onAddCallback) { //onAddCallback(logs) where logs have ".device_id" and ".state"
+        //create a controller to tell the backend server when to close the connection
+        const controller = new AbortController();
+
+        //connect to the http connection 
+        await fetchEventSource(
+            FastifyServer + '/logs/events',
+            {
+                'method': 'GET',
+                'headers': {
+                    'Authorization': `Bearer ${this.idToken}`,
+                    'Accept': 'text/event-stream'
+                },
+                //on opened connection
+                async onopen (response) {
+                    //get response status
+                    //console.log('Connection status: ' + response.status);
+                    //if error found
+                    if (!response.ok) {
+                        throw new error('Server returned: ' + response.status);
+                    }
+                },
+                //on getting a message
+                onmessage(ssEvent) {
+                    //get the data
+                    const sseData = JSON.parse(ssEvent.data);
+                    //constant sseData should contain '.device_id' and '.state'//dbref
+                    onStateChangeCallback(sseData);
+                },
+                //on getting an error
+                onerror(error) {
+                    console.error('Live device state SSE error: ', error);
+                }
+            }
+        ).then(
+            /*upon connection:*/
+            function(){
+                //add a listener that will close the connection upon leaving the page
+                window.addEventListener('beforeunload', function() {
+                    //close the connection
+                    controller.abort();
+                });
+            }
+        );
+        //returns a controller so front end could stop the connection
+        return controller;
+    }
+
+
+
+
+
     //======================================================================================
     //======================================================================================
     //======================================================================================
