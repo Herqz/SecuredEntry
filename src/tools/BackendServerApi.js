@@ -12,7 +12,7 @@ import { fetchEventSource } from '../main.js';
 
 
 //setting
-const FastifyServer = 'http://127.0.0.1:3000';
+const FastifyServer = 'http://10.253.5.41:3000';
 
 
 
