@@ -12,7 +12,7 @@ import { fetchEventSource } from '../main.js';
 
 
 //setting
-const FastifyServer = 'http://103.181.143.2:3000';
+const FastifyServer = 'https://103-181-143-2.sslip.io';
 
 
 
