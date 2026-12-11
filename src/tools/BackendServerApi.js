@@ -1017,7 +1017,7 @@ export const backend = {
 
         //connect to the http connection 
         await fetchEventSource(
-            FastifyServer + '/devices/' + device_id + '/events',
+            FastifyServer + '/events/devices/' + device_id,
             {
                 'method': 'GET',
                 'headers': {
@@ -1072,7 +1072,7 @@ export const backend = {
 
         //connect to the http connection 
         await fetchEventSource(
-            FastifyServer + '/logs/events',
+            FastifyServer + '/events/logs',
             {
                 'method': 'GET',
                 'headers': {
